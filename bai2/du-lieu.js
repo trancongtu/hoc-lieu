@@ -26,364 +26,169 @@ window.BAI = {
   },
   "tumoi": [
     {
-      "w": "- 邀请 yāoqǐng — mời",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "邀请",
+      "p": "yāoqǐng",
+      "t": "động từ",
+      "m": "mời",
+      "ex": [
+        "我们想邀请您来交流。",
+        "Wǒmen xiǎng yāoqǐng nín lái jiāoliú.",
+        "Chúng tôi muốn mời ông đến trao đổi."
+      ]
     },
     {
-      "w": "我们想邀请您来交流。",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "公安机关",
+      "p": "gōng’ān jīguān",
+      "t": "danh từ",
+      "m": "cơ quan Công an",
+      "ex": [
+        "请核实公安机关的联系电话。",
+        "Qǐng héshí gōng’ān jīguān de liánxì diànhuà.",
+        "Xin xác minh số điện thoại liên hệ của cơ quan Công an."
+      ]
     },
     {
-      "w": "Wǒmen xiǎng yāoqǐng nín lái jiāoliú.",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "联系",
+      "p": "liánxì",
+      "t": "động từ",
+      "m": "liên hệ",
+      "ex": [
+        "请提前联系我们。",
+        "Qǐng tíqián liánxì wǒmen.",
+        "Xin liên hệ trước với chúng tôi."
+      ]
     },
     {
-      "w": "Chúng tôi muốn mời ông đến trao đổi.",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "核实",
+      "p": "héshí",
+      "t": "động từ",
+      "m": "xác minh, kiểm tra lại",
+      "ex": [
+        "请核实这条信息。",
+        "Qǐng héshí zhè tiáo xìnxī.",
+        "Xin xác minh thông tin này."
+      ]
     },
     {
-      "w": "- 公安机关 gōng’ān jīguān — cơ quan Công an",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "身份",
+      "p": "shēnfèn",
+      "t": "danh từ",
+      "m": "danh tính",
+      "ex": [
+        "我们需要核对身份。",
+        "Wǒmen xūyào héduì shēnfèn.",
+        "Chúng tôi cần đối chiếu danh tính."
+      ]
     },
     {
-      "w": "请核实公安机关的联系电话。",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "护照",
+      "p": "hùzhào",
+      "t": "danh từ",
+      "m": "hộ chiếu",
+      "ex": [
+        "请带上护照。",
+        "Qǐng dài shang hùzhào.",
+        "Xin mang theo hộ chiếu."
+      ]
     },
     {
-      "w": "Qǐng héshí gōng’ān jīguān de liánxì diànhuà.",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "情况",
+      "p": "qíngkuàng",
+      "t": "danh từ",
+      "m": "tình hình, sự việc",
+      "ex": [
+        "请说明有关情况。",
+        "Qǐng shuōmíng yǒuguān qíngkuàng.",
+        "Xin trình bày tình hình liên quan."
+      ]
     },
     {
-      "w": "Xin xác minh số điện thoại liên hệ của cơ quan Công an.",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "配合",
+      "p": "pèihé",
+      "t": "động từ",
+      "m": "phối hợp",
+      "ex": [
+        "感谢您的配合。",
+        "Gǎnxiè nín de pèihé.",
+        "Cảm ơn sự phối hợp của ông."
+      ]
     },
     {
-      "w": "- 联系 liánxì — liên hệ",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "方便",
+      "p": "fāngbiàn",
+      "t": "tính từ",
+      "m": "thuận tiện",
+      "ex": [
+        "您明天下午方便吗？",
+        "Nín míngtiān xiàwǔ fāngbiàn ma?",
+        "Chiều mai ông có thuận tiện không?"
+      ]
     },
     {
-      "w": "请提前联系我们。",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "约定",
+      "p": "yuēdìng",
+      "t": "động từ",
+      "m": "thỏa thuận, hẹn",
+      "ex": [
+        "请按约定时间来。",
+        "Qǐng àn yuēdìng shíjiān lái.",
+        "Xin đến theo giờ đã hẹn."
+      ]
     },
     {
-      "w": "Qǐng tíqián liánxì wǒmen.",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "地址",
+      "p": "dìzhǐ",
+      "t": "danh từ",
+      "m": "địa chỉ",
+      "ex": [
+        "请确认办公地址。",
+        "Qǐng quèrèn bàngōng dìzhǐ.",
+        "Xin xác nhận địa chỉ trụ sở."
+      ]
     },
     {
-      "w": "Xin liên hệ trước với chúng tôi.",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "材料",
+      "p": "cáiliào",
+      "t": "danh từ",
+      "m": "tài liệu",
+      "ex": [
+        "您可以带上相关材料。",
+        "Nín kěyǐ dài shang xiāngguān cáiliào.",
+        "Ông có thể mang theo tài liệu liên quan."
+      ]
     },
     {
-      "w": "- 核实 héshí — xác minh, kiểm tra lại",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "翻译",
+      "p": "fānyì",
+      "t": "động từ",
+      "m": "phiên dịch; dịch thuật",
+      "ex": [
+        "您需要翻译吗？",
+        "Nín xūyào fānyì ma?",
+        "Ông có cần phiên dịch không?"
+      ]
     },
     {
-      "w": "请核实这条信息。",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "确认",
+      "p": "quèrèn",
+      "t": "động từ",
+      "m": "xác nhận",
+      "ex": [
+        "请确认您的姓名。",
+        "Qǐng quèrèn nín de xìngmíng.",
+        "Xin xác nhận họ tên của ông."
+      ]
     },
     {
-      "w": "Qǐng héshí zhè tiáo xìnxī.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Xin xác minh thông tin này.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 身份 shēnfèn — danh tính",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "我们需要核对身份。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Wǒmen xūyào héduì shēnfèn.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Chúng tôi cần đối chiếu danh tính.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 护照 hùzhào — hộ chiếu",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "请带上护照。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Qǐng dài shang hùzhào.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Xin mang theo hộ chiếu.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 情况 qíngkuàng — tình hình, sự việc",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "请说明有关情况。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Qǐng shuōmíng yǒuguān qíngkuàng.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Xin trình bày tình hình liên quan.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 配合 pèihé — phối hợp",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "感谢您的配合。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Gǎnxiè nín de pèihé.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Cảm ơn sự phối hợp của ông.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 方便 fāngbiàn — thuận tiện",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "您明天下午方便吗？",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Nín míngtiān xiàwǔ fāngbiàn ma?",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Chiều mai ông có thuận tiện không?",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 约定 yuēdìng — thỏa thuận, hẹn",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "请按约定时间来。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Qǐng àn yuēdìng shíjiān lái.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Xin đến theo giờ đã hẹn.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 地址 dìzhǐ — địa chỉ",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "请确认办公地址。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Qǐng quèrèn bàngōng dìzhǐ.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Xin xác nhận địa chỉ trụ sở.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 材料 cáiliào — tài liệu",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "您可以带上相关材料。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Nín kěyǐ dài shang xiāngguān cáiliào.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Ông có thể mang theo tài liệu liên quan.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 翻译 fānyì — phiên dịch; dịch thuật",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "您需要翻译吗？",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Nín xūyào fānyì ma?",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Ông có cần phiên dịch không?",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 确认 quèrèn — xác nhận",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "请确认您的姓名。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Qǐng quèrèn nín de xìngmíng.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Xin xác nhận họ tên của ông.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "- 沟通 gōutōng — trao đổi, giao tiếp",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "我们可以电话沟通。",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Wǒmen kěyǐ diànhuà gōutōng.",
-      "p": "",
-      "t": "",
-      "m": ""
-    },
-    {
-      "w": "Chúng ta có thể trao đổi qua điện thoại.",
-      "p": "",
-      "t": "",
-      "m": ""
+      "w": "沟通",
+      "p": "gōutōng",
+      "t": "động từ",
+      "m": "trao đổi, giao tiếp",
+      "ex": [
+        "我们可以电话沟通。",
+        "Wǒmen kěyǐ diànhuà gōutōng.",
+        "Chúng ta có thể trao đổi qua điện thoại."
+      ]
     }
   ],
   "cachviet": {},

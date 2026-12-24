@@ -138,6 +138,31 @@ function toast(msg) {
 /* ---------- text ⇄ data ---------- */
 const L = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
 const C = l => l.split('|').map(s => s.trim());
+/* Ô Từ mới dán tay dạng danh sách:  "- 邀请 yāoqǐng — mời"  rồi các dòng câu ví dụ, pinyin, nghĩa ngay dưới
+   → "邀请 | yāoqǐng | | mời | | câu | pinyin | nghĩa". Dòng có dấu | mà thừa cột số thứ tự đầu (dán bảng có STT) thì bỏ cột đó. */
+const TU_DS = /^(?:[-–•*+]\s*|\d+\s*[.)．]\s*)?([㐀-鿿][㐀-鿿…·]*)\s*[(（]?\s*([^㐀-鿿()（）]+?)\s*[)）]?\s*[—–:：-]\s*(.+)$/;
+function chuanTuMoi(text) {
+  const out = []; let cur = null;
+  L(text).forEach(l => {
+    if (l.includes('|')) {
+      const c = C(l); cur = null;
+      out.push(/^\d+\s*[.)．]?$/.test(c[0]) && /[㐀-鿿]/.test(c[1] || '') ? c.slice(1) : l);
+      return;
+    }
+    const m = l.match(TU_DS);
+    if (m && /[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]/i.test(m[2])) { cur = [m[1], m[2], '', m[3], '']; out.push(cur); return; }
+    if (cur && /^[-–•*+]\s/.test(l)) { cur = null; out.push(l); return; }
+    if (cur) {   // các dòng ví dụ ngay dưới một từ
+      if (cur.length < 6) cur[5] = l;
+      else if (cur.length < 7) cur[6] = l;
+      else if (cur.length < 8) cur[7] = l;
+      else cur[7] += ' ' + l;
+      return;
+    }
+    out.push(l);
+  });
+  return out.map(x => Array.isArray(x) ? J([...x].map(s => s ?? '')) : x).join('\n');
+}
 const J = a => { a = a.map(x => x ?? ''); while (a.length && !a[a.length - 1]) a.pop(); return a.join(' | '); };
 const nl = s => s.replace(/\s*\/\/\s*/g, '\n'), unnl = s => s.replace(/\n/g, ' // ');
 const blank = s => s.replace(/_{2,}|＿{2,}/g, '____');
@@ -213,10 +238,11 @@ function model() {
   const W = {tumoi: [], nguphap: [], hoithoai: [], ex: []};
   const so = parseInt(val('so'), 10) || '';
   const dir = val('dir');
-  const tumoi = L(val('tumoi')).map((l, i) => {
+  const tumoi = L(chuanTuMoi(val('tumoi'))).map((l, i) => {
     const c = C(l);
     if (c.length < 4) W.tumoi.push(`Dòng ${i + 1}: cần ít nhất 4 cột (chữ Hán | pinyin | từ loại | nghĩa).`);
     else if (!c[0]) W.tumoi.push(`Dòng ${i + 1} (${c[1] || c[3]}): chưa có chữ Hán.`);
+    else if (!/[㐀-鿿]/.test(c[0])) W.tumoi.push(`Dòng ${i + 1}: cột đầu “${c[0]}” không phải chữ Hán (thừa cột số thứ tự?).`);
     const v = {w: c[0], p: c[1] || '', t: c[2] || '', m: c[3] || ''};
     if (c[4]) v.g = c[4];
     if (c[5]) v.ex = [c[5], c[6] || '', c[7] || ''];
@@ -1356,6 +1382,31 @@ const INFO = [['so', /số bài|bài số/i], ['ten', /tên bài|tiêu đề/i],
   ['cap', /cấp|trình độ|lớp/i], ['gioithieu', /giới thiệu|mô tả/i], ['mau', /mẫu|giao diện/i], ['anhbia', /ảnh bìa/i]];
 const HEAD_RE = /^(stt|chữ hán|hán tự|từ|pinyin|phiên âm|từ loại|nghĩa|nhóm|ví dụ|ảnh|thời gian|nội dung|người nói|nhân vật|câu|mẫu câu|ghi chú|điểm ngữ pháp|ý nghĩa|đáp án|lựa chọn|câu hỏi|gợi ý|hoạt động)(?!\p{L})/iu;
 const CJK = /[㐀-鿿]/;
+/* Bảng Từ mới soạn tự do (như file tình huống): có cột STT, cột "Ví dụ" gộp câu, pinyin, nghĩa thành từng dòng trong một ô.
+   Xếp lại theo thứ tự cột của mẫu: chữ Hán | pinyin | từ loại | nghĩa | nhóm | ví dụ | pinyin ví dụ | nghĩa ví dụ | ảnh. */
+const COT_TU = [['stt', /^(stt|tt|số thứ tự)$/], ['ex1', /^(pinyin|phiên âm) ví dụ/], ['ex2', /^nghĩa ví dụ/], ['ex', /^ví dụ/],
+  ['t', /^từ loại/], ['p', /^(pinyin|phiên âm)/], ['m', /^nghĩa/], ['g', /^nhóm/], ['img', /^ảnh/], ['w', /^(chữ hán|hán tự|từ( mới| vựng)?)$/]];
+const VT_TU = {w: 0, p: 1, t: 2, m: 3, g: 4, ex: 5, ex1: 6, ex2: 7, img: 8};
+function hangTu(tds, cells, cot) {
+  if (!cot) {   // không có hàng tiêu đề: giữ thứ tự cột, chỉ bỏ cột số thứ tự đứng đầu
+    if (/^\d+\s*[.)．]?$/.test(cells[0]) && CJK.test(cells[1] || '')) return cells.slice(1);
+    return cells;
+  }
+  const o = [], coEx12 = cot.includes('ex1') || cot.includes('ex2');
+  cells.forEach((c, i) => {
+    const k = cot[i]; if (!k || k === 'stt') return;
+    if (k === 'ex' && !coEx12) {   // một ô ví dụ nhiều dòng: dòng 1 câu chữ Hán, dòng 2 pinyin, còn lại là nghĩa
+      const ps = [...tds[i].querySelectorAll('p')].flatMap(p => {   // xuống dòng mềm (Shift+Enter) cũng là một dòng
+        const q = p.cloneNode ? p.cloneNode(true) : p;
+        if (q.querySelectorAll) q.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+        return q.textContent.split('\n');
+      }).map(x => x.replace(/\|/g, '/').trim()).filter(Boolean);
+      if (ps.length > 1) { o[5] = ps[0]; o[6] = ps[1]; o[7] = ps.slice(2).join(' '); return; }
+    }
+    o[VT_TU[k]] = c;
+  });
+  return [...o].map(x => x ?? '');
+}
 
 /* Phiếu bài tập soạn tự do (như "bài 8 D57.docx"): đổi từng dòng sang dạng "cột | cột" của ô bài tập.
    Dòng đã có dấu | thì giữ nguyên. In đậm được đánh dấu bằng ** khi đọc file. */
@@ -1503,11 +1554,19 @@ async function napWord(file) {
   };
   for (const el of doc.body.children) {
     if (el.tagName === 'TABLE') {
+      let cotTu = null;   // cột của bảng Từ mới, đọc từ hàng tiêu đề
       [...el.querySelectorAll('tr')].forEach((tr, r) => {
         const cells = [...tr.children].map(cellText);
         if (!cells.some(Boolean)) return;
         if (sec === 'info') { if (cells.length >= 2) infoKV(cells[0], cells.slice(1).join(' ')); return; }
-        if (r === 0 && !cells.some(c => CJK.test(c)) && cells.filter(c => HEAD_RE.test(c)).length >= 2) return;
+        if (r === 0 && !cells.some(c => CJK.test(c)) && cells.filter(c => HEAD_RE.test(c)).length >= 2) {
+          if (sec === 'tumoi') {   // chỉ xếp theo tiêu đề khi nhận ra mọi cột; có cột lạ thì đọc theo thứ tự cột như cũ
+            cotTu = cells.map(c => (COT_TU.find(([, re]) => re.test(c.toLowerCase().trim())) || [])[0]);
+            if (cells.some((c, i) => c && !cotTu[i])) cotTu = null;
+          }
+          return;
+        }
+        if (sec === 'tumoi') { line(J(hangTu([...tr.children], cells, cotTu))); return; }
         if (sec === 'muctieu') {
           const s = cells.length >= 2 && SUB.find(([, re]) => re.test(cells[0]));
           if (s) sub = s[0];
@@ -1612,6 +1671,10 @@ document.addEventListener('paste', e => {
   ta.dispatchEvent(new Event('input', {bubbles: true}));
 });
 $('.editor').addEventListener('input', e => { if (!e.target.closest('#exs')) changed(); });
+// Từ mới dán dạng danh sách "- 汉字 pinyin — nghĩa": đổi ngay sang cột để thầy cô thấy kết quả.
+const chuanO = () => { const ta = $('#tumoi'), t = chuanTuMoi(ta.value); if (t !== L(ta.value).join('\n')) { ta.value = t; changed(); } };
+$('#tumoi').addEventListener('paste', () => setTimeout(chuanO));
+$('#tumoi').addEventListener('change', chuanO);
 $('#anhbia').addEventListener('change', changed);
 $('#so').addEventListener('input', () => { const d = $('#dir'); if (!d.value || /^bai\d*$/.test(d.value)) d.value = 'bai' + $('#so').value; });
 
