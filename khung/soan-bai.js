@@ -123,7 +123,7 @@ const VD = {
 
 /* ---------- state ---------- */
 const S = {mau: 'ngoc', exs: [], slideFile: null, slideName: '', goc: '', cu: new Set(), sua: '', demo: 'baitap', luu: false, pv: 'giaotrinh',
-  trang: [], noidung: [], minhhoa: [], xuatTay: false};   // trang: ảnh từng trang slide; noidung: chữ, ảnh, bảng của từng trang đó (mục Bài giảng); xuatTay: thầy cô đã tự chọn dạng bài
+  trang: [], noidung: [], minhhoa: [], xuatTay: false, anhV: Date.now()};   // trang: ảnh từng trang slide; noidung: chữ, ảnh, bảng của từng trang đó (mục Bài giảng); xuatTay: thầy cô đã tự chọn dạng bài
 const NHOM = new Map();   // tên file slide (không đuôi) → {kieu, g, names, nd}: mỗi bộ slide một nhóm trang
 const DA_NAP = new Set();   // file đã nạp (tên, cỡ, ngày sửa), nạp lại cùng file thì bỏ qua
 const NGUON = new Map();   // tên file → File Word vừa nạp, lưu kèm bài vào thư mục tai-lieu/
@@ -346,7 +346,7 @@ function render() {
   f.srcdoc = `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Ma+Shan+Zheng&family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Serif+SC:wght@500;700&family=Patrick+Hand&display=swap">
 <link rel="stylesheet" href="${BASE}khung/giao-an.css"></head><body>
-<script>window.XEM_TRUOC=1;window.TRANG=${js(trang)};window.ANH_MAP=${js(map)};window.ANH_GOC=${js(goc)};window.BAI=${js({...B, ten: B.ten || '(Chưa có tên bài)', so: B.so || '?'})};<\/script>
+<script>window.XEM_TRUOC=1;window.TRANG=${js(trang)};window.ANH_MAP=${js(map)};window.ANH_GOC=${js(goc)};window.ANH_V=${js(S.anhV)};window.BAI=${js({...B, ten: B.ten || '(Chưa có tên bài)', so: B.so || '?'})};<\/script>
 <script src="${BASE}khung/lib/qrcode.min.js"><\/script><script src="${BASE}khung/giao-an.js"><\/script></body></html>`;
 }
 $$('.ph [data-size]').forEach(b => b.addEventListener('click', () => $('#preview').classList.toggle('phone', b.dataset.size === 'phone')));
@@ -471,7 +471,8 @@ $('#exs').addEventListener('click', e => {
 /* ---------- images ---------- */
 /* Khung ảnh minh họa: mỗi khung có vị trí và ảnh tải lên. Tích "Bỏ ảnh" thì khung không hiện; khung chưa có ảnh chỉ hiện ở xem trước. */
 const VI_TRI = [['dau', 'Đầu bài'], ['tu-moi', 'Đầu mục Từ mới'], ['ngu-phap', 'Đầu mục Ngữ pháp'], ['hoi-thoai', 'Đầu mục Hội thoại'], ['th-1', 'Trước tình huống 1'], ['th-2', 'Trước tình huống 2'], ['bai-tap', 'Đầu mục Bài tập']];
-const urlAnh = n => IMG.get(n)?.url || S.goc + encodeURIComponent(n);
+/* Ảnh đã lưu của bài: thêm ?v= để lưu file mới (cùng tên trang-01.jpg…) xong mở lại bài không bị trình duyệt hiện ảnh cũ. */
+const urlAnh = n => IMG.get(n)?.url || S.goc + encodeURIComponent(n) + '?v=' + S.anhV;
 const duoiAnh = f => (f.name.match(/\.\w+$/) || ['.jpg'])[0].toLowerCase();
 /* Loại khung chèn: ảnh, ảnh động GIF, âm thanh. [tên, accept của ô chọn file] */
 const LOAI_MH = {anh: ['ảnh', 'image/*'], gif: ['ảnh động GIF', 'image/gif'], am: ['âm thanh', 'audio/*']};
@@ -609,7 +610,7 @@ $('#fileGif').addEventListener('change', async e => {
 });
 function drawGallery(keep) {
   const names = [...new Set([...IMG.keys(), ...S.cu])].sort(), trang = new Set(S.trang);
-  const url = n => IMG.get(n)?.url || S.goc + encodeURIComponent(n);
+  const url = urlAnh;
   const luoi = names.filter(n => !trang.has(n));   // ảnh trang slide nằm ở mục Bài giảng, không chen vào lưới ảnh
   $('#gallery').innerHTML = luoi.length ? luoi.map(n => `<button data-n="${esc(n)}" title="Chép tên file">${laAm(n) ? '<span class="g-am" aria-hidden="true">🔊</span>' : `<img src="${esc(url(n))}" alt="" loading="lazy">`}${esc(n)}</button>`).join('')
     : '<p class="hint">Chưa có ảnh. Kéo file .pptx hoặc ảnh vào mục 1.</p>';
@@ -1514,9 +1515,186 @@ function paraText(el) {
 }
 const soCau = (loai, d) => loai === 'dien' ? d.nhom.reduce((n, g) => n + g.cau.length, 0) : loai === 'tuluan' ? d.doan.reduce((n, p) => n + p.hoi.length, 0) : d.cau.length;
 
+/* Word dạng tình huống: "TÌNH HUỐNG 1", tên tiếng Việt, tên chữ Hán, pinyin; rồi các đề mục đánh số
+   1. Giới thiệu (Bối cảnh, Mục tiêu, Phân vai) · 2. Hội thoại (mỗi cảnh một bảng) · 3. Từ vựng (bảng) · 4. Ngữ pháp (4.1, 4.2…)
+   · 5. Bài tập (Bài 1. …, cuối có ĐÁP ÁN) · 6. Câu khẩu ngữ (bảng) · 7. Mẫu biên bản (không đưa vào trang). */
+const WTH = {
+  DAU: /^TÌNH HUỐNG\s*(\d+)\s*[:.]?\s*$/i,
+  MUC: /^(\d+)\.\s+(GIỚI THIỆU|HỘI THOẠI|TỪ VỰNG|TỪ MỚI|NGỮ PHÁP|BÀI TẬP|LUYỆN TẬP|CÂU KHẨU NGỮ|MẪU BIÊN BẢN|BIỂU MẪU)/i,
+  LOAI: {'GIỚI THIỆU': 'gt', 'HỘI THOẠI': 'ht', 'TỪ VỰNG': 'tu', 'TỪ MỚI': 'tu', 'NGỮ PHÁP': 'np', 'BÀI TẬP': 'bt', 'LUYỆN TẬP': 'bt', 'CÂU KHẨU NGỮ': 'kn', 'MẪU BIÊN BẢN': 'bm', 'BIỂU MẪU': 'bm'},
+  DE: /^Bài\s*(\d+)\s*[.:：]\s*(.+?)\s*(?:\(\s*\d+\s*câu\s*\))?\s*$/i, DA_BAI: /^Bài\s*(\d+)\s*[.:：]?\s*$/i, DA: /^ĐÁP ÁN/i,
+  SO: /^(\d+)\s*[.．、)]\s*(.*)$/, DIEM: /^\d+\.\d+\.?\s*(.+)$/, PHAN: /^[A-D][.．]\s+(\p{Lu}.*)$/u,
+};
+const donDong = s => bo(s).replace(/\s+/g, ' ').trim();
+const dongEl = el => paraText(el).split('\n').map(donDong).filter(Boolean);
+const dongO = td => { const ps = [...td.querySelectorAll('p')]; return (ps.length ? ps : [td]).flatMap(dongEl); };
+// Các dòng của một câu (chữ Hán / pinyin / tiếng Việt) xếp vào 3 cột; dòng có dấu tiếng Việt là nghĩa, dòng chữ Latinh còn lại là pinyin.
+const baCot = ls => {
+  const o = ['', '', ''];
+  ls.forEach(x => { const k = TH.RIENG.test(x) ? 2 : CJK.test(x) ? 0 : 1; o[k] = (o[k] + ' ' + x).trim(); });
+  return o;
+};
+const cauViet = s => { const t = s.toLowerCase().replace(/công an/g, 'Công an').replace(/trung quốc/g, 'Trung Quốc').replace(/việt nam/g, 'Việt Nam'); return t.charAt(0).toUpperCase() + t.slice(1); };
+const laWordTH = doc => [...doc.body.children].slice(0, 6).some(e => WTH.DAU.test(e.textContent.trim()))
+  && [...doc.body.children].some(e => (e.textContent.trim().match(WTH.MUC) || [])[2]?.toUpperCase() === 'HỘI THOẠI');
+/* Bảng hội thoại (hoặc câu khẩu ngữ): ô đầu là người nói ("A:") hoặc số thứ tự, các dòng sau đến người nói kế tiếp là một lượt. */
+function bangThoai(tbl) {
+  const ra = []; let c = null;
+  for (const tr of tbl.querySelectorAll('tr')) {
+    const o = [...tr.children].map(dongO), dau = o.length > 1 && o[0].length ? o[0].join(' ') : '';
+    if (dau) { c = {w: dau.replace(/[:：.．]\s*$/, '').trim(), ls: []}; ra.push(c); }
+    if (c) c.ls.push(...(dau ? o.slice(1) : o).flat());
+  }
+  return ra.map(c => [c.w, ...baCot(c.ls)]);
+}
+function docWordTH(doc) {
+  const r = {so: 0, ten: '', pinyin: '', nghia: '', boicanh: '', muctieu: [], phanvai: '', canh: [], tumoi: [], nguphap: [], exs: [], bo: [], tom: {}};
+  let muc = 'dau', canh = null, diem = null, cotTu = null, de = null, phan = null, da = null, moDa = false;
+  const des = [], dap = {};
+  const dongTieuDe = [];
+  const xong = () => {
+    if (diem) r.nguphap.push(J([sach(diem.ten), '', '', diem.vd.map(([z, v]) => sach(v ? `${z} = ${v}` : z).replace(/;/g, ',')).join('; '), sach(diem.giai.join(' '))]));
+    diem = null;
+  };
+  for (const el of doc.body.children) {
+    if (el.tagName === 'TABLE') {
+      if (muc === 'ht') { if (!canh) r.canh.push(canh = {ten: '', cau: []}); canh.cau.push(...bangThoai(el)); }
+      else if (muc === 'kn') { xong(); diem = {ten: r.tom.kn || 'Câu khẩu ngữ thường dùng', giai: [], vd: bangThoai(el).map(([, z, p, v]) => [z, [p, v].filter(Boolean).join(' · ')])}; xong(); }
+      else if (muc === 'tu') {
+        for (const tr of el.querySelectorAll('tr')) {
+          const tds = [...tr.children], cells = tds.map(td => dongO(td).join(' ').replace(/\|/g, '/'));
+          if (!cells.some(Boolean)) continue;
+          if (!cotTu && !cells.some(c => CJK.test(c)) && cells.filter(c => HEAD_RE.test(c)).length >= 2) {
+            cotTu = cells.map(c => (COT_TU.find(([, re]) => re.test(c.toLowerCase().trim())) || [])[0]);
+            if (cells.some((c, i) => c && !cotTu[i])) cotTu = null;
+            continue;
+          }
+          const h = hangTu(tds, cells, cotTu).map(x => sach(bo(x)));
+          if (h[2]) h[2] = h[2].toLowerCase();
+          if (CJK.test(h[0] || '')) r.tumoi.push(J(h));
+        }
+      } else if (muc === 'bm') r.bo.push('bảng');
+      continue;
+    }
+    const items = /^(UL|OL)$/.test(el.tagName) ? [...el.querySelectorAll('li')] : [el];
+    for (const it of items) {
+      const ls = dongEl(it); if (!ls.length) continue;
+      const s = ls.join(' '), m = s.match(WTH.MUC);
+      if (m) {
+        xong(); muc = WTH.LOAI[m[2].toUpperCase()] || 'khac';
+        if (muc === 'kn') {   // "6. CÂU KHẨU NGỮ THƯỜNG DÙNG 常用警务口语" → "常用警务口语 · Câu khẩu ngữ thường dùng"
+          const t = s.replace(/^\d+\.\s+/, ''), z = (t.match(/[㐀-鿿].*$/) || [''])[0].trim();
+          r.tom.kn = [z, cauViet(t.replace(/[㐀-鿿].*$/, '').trim())].filter(Boolean).join(' · ');
+        }
+        continue;
+      }
+      if (muc === 'dau') {
+        const d = s.match(WTH.DAU);
+        if (d) r.so = +d[1]; else dongTieuDe.push(s);
+      } else if (muc === 'gt') {
+        const k = s.match(/^(Bối cảnh|Mục tiêu|Phân vai)\s*[:：]\s*(.*)$/i);
+        if (!k) { r.boicanh = (r.boicanh + ' ' + s).trim(); continue; }
+        const loai = k[1].toLowerCase();
+        if (loai === 'bối cảnh') r.boicanh = k[2];
+        else if (loai === 'phân vai') r.phanvai = k[2];
+        else r.muctieu = k[2].split(/\s*\(\d+\)\s*/).map(x => x.replace(/[;；.。\s]+$/, '').trim()).filter(Boolean).map(x => x.charAt(0).toUpperCase() + x.slice(1));
+      } else if (muc === 'ht') r.canh.push(canh = {ten: s, cau: []});
+      else if (muc === 'np') {
+        const d = s.match(WTH.DIEM);
+        if (d) { xong(); diem = {ten: d[1], giai: [], vd: []}; continue; }
+        if (!diem) diem = {ten: s, giai: [], vd: []};
+        else if (ls.length >= 2 && CJK.test(ls[0]) && !TH.RIENG.test(ls[0])) { const [z, p, v] = baCot(ls); diem.vd.push([z, [p, v].filter(Boolean).join(' · ')]); }
+        else diem.giai.push(s);
+      } else if (muc === 'bt') {
+        if (WTH.DA.test(s)) { moDa = true; continue; }
+        if (moDa) {
+          const b = s.match(WTH.DA_BAI) || s.match(WTH.DE);
+          if (b) { da = dap[+b[1]] = {}; continue; }
+          if (da) for (const x of s.matchAll(/(\d+)\s*[.．]\s*(.+?)(?=\s+\d+\s*[.．]\s|$)/g)) da[+x[1]] = x[2].trim();
+          continue;
+        }
+        const t = s.match(WTH.DE);
+        if (t) { des.push(de = {so: +t[1], tieude: t[2], chi: '', phan: [phan = {ten: '', cau: []}]}); continue; }
+        if (!de || RAC.test(s)) continue;
+        const q = s.match(WTH.SO), p = s.match(WTH.PHAN);
+        if (q) phan.cau.push({so: +q[1], s: q[2], opts: null});
+        else if (p && TH.RIENG.test(s)) de.phan.push(phan = {ten: p[1], cau: []});   // "A. Dịch tiếng Trung sang tiếng Việt"
+        else if (/^[A-F]\s*[.．]/.test(s) && phan.cau.length) {   // lựa chọn: cả hàng "A. … B. …" hoặc mỗi dòng một lựa chọn
+          const c = phan.cau.at(-1); c.opts ||= {};
+          s.split(/(?:^|\s+)([A-F])\s*[.．]\s*/).forEach((x, i, a) => { if (i % 2) c.opts[x] = sach(a[i + 1] || ''); });
+        }
+        else if (!phan.cau.length && !de.phan.some(x => x.cau.length)) de.chi = (de.chi + ' ' + s).trim();
+      } else if (muc === 'bm') r.bo.push(s);
+    }
+  }
+  xong();
+  // Tên bài: dòng tiếng Việt (viết hoa) → nghĩa, dòng chữ Hán → tên, dòng Latinh còn lại → pinyin.
+  dongTieuDe.forEach(s => { if (CJK.test(s)) r.ten ||= s; else if (TH.RIENG.test(s) || s === s.toUpperCase()) r.nghia ||= cauViet(s); else r.pinyin ||= s; });
+  // Bài tập: mỗi phần (A. Dịch…, B. Dịch…) thành một bài riêng; đáp án lấy ở mục ĐÁP ÁN theo số câu.
+  des.forEach(d => {
+    const loai = guessLoai(d.tieude), a = dap[d.so] || {};
+    d.phan.filter(x => x.cau.length).forEach(ph => {
+      const dong = ph.cau.map(c => {
+        const an = a[c.so] || '';
+        if (loai === 'vitri') {
+          const m = c.s.match(/^(.*?)\s*[（(]\s*([^）)]+?)\s*[）)]\s*$/) || [, c.s, ''];
+          return J([sach(m[1]), sach(m[2]), (an.match(/^([A-D])(?![A-Za-z])/) || [])[1] || '']);
+        }
+        if (loai === 'sapxep') return J([c.s.split(/\s*[/／]\s*/).map(sach).join(' '), sach(an)]);
+        if (c.opts) {
+          const chu = (an.match(/^([A-F])(?![A-Za-z])/) || [])[1];
+          return J([sach(c.s), ...Object.entries(c.opts).map(([k, v]) => (k === chu ? '*' : '') + v)]);
+        }
+        if (loai === 'dien') return J([blank(sach(c.s)), sach(an.replace(/^[A-F][.．]\s*/, ''))]);
+        return J([sach(c.s), sach(an)]);
+      });
+      const coLc = ph.cau.some(c => c.opts);
+      const ten = ph.ten || d.tieude.replace(/\s*\(\s*\d+\s*câu\s*\)\s*$/i, '');
+      r.exs.push({loai: coLc ? 'tracnghiem' : loai, tieude: d.chi && !ph.ten ? `${ten} · ${d.chi}` : ten, text: dong.join('\n')});
+    });
+  });
+  return r;
+}
+async function napWordTH(doc, file) {
+  if (dirty && !confirm('File Word này là một bài tình huống, sẽ soạn thành bài mới. Bài đang soạn chưa lưu sẽ bị thay thế. Tiếp tục?')) {
+    logFile(file.name, [{t: 'Đã hủy: chưa nạp file.', cls: 'warn'}]); return;
+  }
+  const r = docWordTH(doc);
+  await openLesson('');
+  location.hash = 'soan';
+  $('#ten').value = r.ten; $('#pinyin').value = r.pinyin;
+  $('#nghia').value = [r.so && `Tình huống ${r.so}`, r.nghia].filter(Boolean).join(': ');
+  $('#gioithieu').value = r.boicanh;
+  $('#nangluc').value = r.muctieu.join('\n');
+  $('#ht-gioithieu').value = r.phanvai ? 'Phân vai: ' + r.phanvai : '';
+  const ht = [];
+  r.canh.forEach((c, i) => {
+    if (r.canh.length > 1 || c.ten) ht.push(J([`TH${i + 1}`, sach(c.ten) || `Cảnh ${i + 1}`]));   // dòng tiêu đề cảnh, khung ảnh đặt trước nó
+    c.cau.forEach(x => ht.push(J(x.map(sach))));
+  });
+  $('#hoithoai').value = ht.join('\n');
+  $('#tumoi').value = r.tumoi.join('\n'); $('#nguphap').value = r.nguphap.join('\n');
+  S.exs = r.exs; drawExs(); setXuat('full');
+  $('#anhbia').dataset.want = ''; drawGallery(BIA_WEB);
+  S.minhhoa = r.canh.slice(0, 2).map((_, i) => ({vitri: 'th-' + (i + 1)})); drawMinhHoa();
+  const soCauTh = r.canh.reduce((n, c) => n + c.cau.length, 0), thieu = r.canh.flatMap(c => c.cau).filter(c => !(c[1] && c[2] && c[3])).length;
+  const got = [
+    {t: `Bài tình huống${r.so ? ' ' + r.so : ''}: ${r.ten || '(chưa thấy tên chữ Hán)'}${r.nghia ? ' · ' + r.nghia : ''}`, go: 'box-info', cls: r.ten ? '' : 'warn'},
+    r.muctieu.length && {t: `Mục tiêu: ${r.muctieu.length} ý (đưa vào ô Năng lực)`, go: 'box-muctieu'},
+    {t: `Hội thoại: ${soCauTh} lượt, ${r.canh.length} cảnh${thieu ? `; ${thieu} lượt thiếu pinyin hoặc nghĩa` : ''}`, go: 'box-hoithoai', cls: !soCauTh || thieu ? 'warn' : ''},
+    {t: `Từ mới: ${r.tumoi.length} từ`, go: 'box-tumoi', cls: r.tumoi.length ? '' : 'warn'},
+    {t: `Ngữ pháp: ${r.nguphap.length} điểm${r.tom.kn ? ' (cả mục Câu khẩu ngữ, có nút nghe)' : ''}`, go: 'box-nguphap'},
+    ...r.exs.map((x, i) => { const w = [], n = soCau(x.loai, PX[x.loai](x.text, w)); return {t: `Bài ${i + 1} · ${LOAI[x.loai].ten} · ${n} câu${w.length ? ` · ${w.length} chỗ cần xem` : ', đã có đáp án'}`, go: 'box-baitap', cls: !n ? 'err' : w.length ? 'warn' : ''}; }),
+    r.bo.length && {t: 'Mục Mẫu biên bản không đưa vào trang bài học (để in riêng từ file Word).', cls: 'warn'},
+    {t: 'Ảnh minh họa: có khung trước mỗi cảnh hội thoại, tải ảnh hoặc tích “Bỏ ảnh” ở mục 9.', go: 'box-anh'},
+  ].filter(Boolean);
+  logFile(file.name, got);
+  drawGallery(); changed(); render();
+}
 async function napWord(file) {
   const {value: html} = await mammoth.convertToHtml({arrayBuffer: await file.arrayBuffer()});
   const doc = new DOMParser().parseFromString(html, 'text/html');
+  if (laWordTH(doc)) return napWordTH(doc, file);
   const out = {info: {}, kienthuc: [], nangluc: [], phamchat: [], tientrinh: [], tumoi: [], cachviet: [], nguphap: [], hoithoai: [], exs: []};
   let sec = null, sub = 'kienthuc', ex = null, ttTitle = '', htIntro = '', seenEx = false;
   const head = txt => {
@@ -1692,7 +1870,7 @@ function loadScript(src) {
 }
 async function openLesson(dir) {
   IMG.forEach(v => URL.revokeObjectURL(v.url)); IMG.clear(); NGUON.clear(); NHOM.clear(); DA_NAP.clear();
-  S.sua = dir; S.cu = new Set(); S.goc = ''; S.xuatTay = !!dir;
+  S.sua = dir; S.cu = new Set(); S.goc = ''; S.xuatTay = !!dir; S.anhV = Date.now();
   if (!dir) {
     const last = list().at(-1), so = last ? last.so + 1 : 1;
     fill({so, dir: 'bai' + so, cap: last ? (await lessonCap(last.dir)) : 'Tiếng Trung HSK 1', mau: S.mau});
@@ -1747,7 +1925,7 @@ function bundle(B, L) {
   return [files, L2];
 }
 function saved(B, L2) {
-  window.DANH_SACH = L2; S.sua = B.dir; dirty = false; S.luu = true; NGUON.clear(); CAY = null;
+  window.DANH_SACH = L2; S.sua = B.dir; dirty = false; S.luu = true; NGUON.clear(); CAY = null; S.anhV = Date.now();
   if (S.slideFile) { S.slideName = B.slide; S.slideFile = null; }
   drawPick();
 }

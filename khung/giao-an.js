@@ -1,5 +1,5 @@
 /* Hiển thị một bài học từ window.BAI (file du-lieu.js của từng bài).
-   Trang soạn bài dùng lại file này để xem trước: khi đó có window.XEM_TRUOC, window.ANH_MAP (ảnh mới nạp) và window.ANH_GOC (thư mục ảnh của bài). */
+   Trang soạn bài dùng lại file này để xem trước: khi đó có window.XEM_TRUOC, window.ANH_MAP (ảnh mới nạp) và window.ANH_GOC (thư mục ảnh của bài), window.ANH_V (số chống đệm ảnh). */
 (function () {
 const B = window.BAI;
 const SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -9,7 +9,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const anh = name => (window.ANH_MAP && window.ANH_MAP[name]) || (window.ANH_GOC || 'anh/') + encodeURIComponent(name);
+const anh = name => (window.ANH_MAP && window.ANH_MAP[name]) || (window.ANH_GOC || 'anh/') + encodeURIComponent(name) + (window.ANH_V ? '?v=' + window.ANH_V : '');
 const norm = s => s.replace(/[，。？！、,.?!\s]/g, '');
 const preview = !!window.XEM_TRUOC;
 
